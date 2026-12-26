@@ -294,6 +294,8 @@ export function extendSchemaImpl(
           astNode: schemaDef ?? config.astNode,
           extensionASTNodes: config.extensionASTNodes.concat(schemaExtensions),
           assumeValid: options?.assumeValid ?? false,
+          experimentalSemanticIntrospection:
+            config.experimentalSemanticIntrospection,
         };
       },
       [SchemaElementKind.INPUT_OBJECT]: (config) => {

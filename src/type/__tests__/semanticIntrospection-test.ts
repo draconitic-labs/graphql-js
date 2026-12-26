@@ -12,6 +12,7 @@ import { validate } from '../../validation/validate.ts';
 
 import { buildSchema } from '../../utilities/buildASTSchema.ts';
 import { buildClientSchema } from '../../utilities/buildClientSchema.ts';
+import { extendSchema } from '../../utilities/extendSchema.ts';
 import { introspectionFromSchema } from '../../utilities/introspectionFromSchema.ts';
 import { printSchema } from '../../utilities/printSchema.ts';
 
@@ -321,6 +322,16 @@ describe('Semantic introspection', () => {
         validate(schema, document, [NoSchemaIntrospectionCustomRule]),
       ).to.not.deep.equal([]);
     }
+  });
+
+  it('finds fields added by a schema extension', () => {
+    const extended = extendSchema(
+      schema,
+      parse('extend type Query { products: [String] }'),
+    );
+    expect(
+      coordinates('{ __search(query: "products") { coordinate } }', extended),
+    ).to.include('Query.products');
   });
 
   it('keeps printed and rebuilt schemas unchanged', () => {
