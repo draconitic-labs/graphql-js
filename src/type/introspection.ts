@@ -607,5 +607,10 @@ export const introspectionTypes: ReadonlyArray<GraphQLNamedType> =
  * ```
  */
 export function isIntrospectionType(type: GraphQLNamedType): boolean {
-  return introspectionTypes.some(({ name }) => type.name === name);
+  return (
+    introspectionTypes.some(({ name }) => type.name === name) ||
+    // Experimental, see `semanticIntrospection.ts`.
+    type.name === '__SearchResult' ||
+    type.name === '__SchemaDefinition'
+  );
 }

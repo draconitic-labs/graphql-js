@@ -38,6 +38,12 @@ import {
   TypeMetaFieldDef,
   TypeNameMetaFieldDef,
 } from './introspection.ts';
+import type { SemanticIntrospectionOptions } from './semanticIntrospection.ts';
+import {
+  __SearchResult,
+  DefinitionsMetaFieldDef,
+  SearchMetaFieldDef,
+} from './semanticIntrospection.ts';
 
 /**
  * Test if the given value is a GraphQL schema.
@@ -229,6 +235,8 @@ export class GraphQLSchema {
 
   /** Whether this schema instance skips validation checks. */
   assumeValid: boolean;
+  /** Options for semantic introspection, or undefined when it is disabled. */
+  semanticIntrospection: SemanticIntrospectionOptions | undefined;
   /**
    * Cached schema validation errors, if validation has already run.
    * @private
@@ -349,6 +357,8 @@ export class GraphQLSchema {
     // Used as a cache for validateSchema().
     this.__validationErrors = config.assumeValid === true ? [] : undefined;
 
+    this.semanticIntrospection = config.experimentalSemanticIntrospection;
+
     this.description = config.description;
     this.extensions = toObjMapWithSymbols(config.extensions);
     this.astNode = config.astNode;
@@ -391,6 +401,9 @@ export class GraphQLSchema {
       }
     }
     collectReferencedTypes(__Schema, allReferencedTypes);
+    if (this.semanticIntrospection !== undefined) {
+      collectReferencedTypes(__SearchResult, allReferencedTypes);
+    }
 
     // Storing the resulting map for reference by the schema.
     this._typeMap = Object.create(null);
@@ -845,6 +858,14 @@ export class GraphQLSchema {
           : undefined;
       case TypeNameMetaFieldDef.name:
         return TypeNameMetaFieldDef;
+      case SearchMetaFieldDef.name:
+        return this.semanticIntrospection && this.getQueryType() === parentType
+          ? SearchMetaFieldDef
+          : undefined;
+      case DefinitionsMetaFieldDef.name:
+        return this.semanticIntrospection && this.getQueryType() === parentType
+          ? DefinitionsMetaFieldDef
+          : undefined;
     }
 
     // this function is part "hot" path inside executor and check presence
@@ -891,6 +912,7 @@ export class GraphQLSchema {
       astNode: this.astNode,
       extensionASTNodes: this.extensionASTNodes,
       assumeValid: this.assumeValid,
+      experimentalSemanticIntrospection: this.semanticIntrospection,
     };
   }
 }
@@ -931,6 +953,11 @@ export interface GraphQLSchemaConfig extends GraphQLSchemaValidationOptions {
   astNode?: Maybe<SchemaDefinitionNode>;
   /** AST extension nodes applied to this schema element. */
   extensionASTNodes?: Maybe<ReadonlyArray<SchemaExtensionNode>>;
+  /**
+   * Adds the `__search` and `__definitions` meta fields proposed by the GraphQL
+   * AI Working Group. Pass `{}` to use the built-in lexical search.
+   */
+  experimentalSemanticIntrospection?: SemanticIntrospectionOptions | undefined;
 }
 
 /** @internal */

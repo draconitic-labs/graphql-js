@@ -206,6 +206,13 @@ export {
   TypeNameMetaFieldDef,
 } from './introspection.ts';
 
+// Experimental semantic introspection.
+export type {
+  SchemaSearchFn,
+  SchemaSearchMatch,
+  SemanticIntrospectionOptions,
+} from './semanticIntrospection.ts';
+
 // Validate GraphQL schema.
 export { validateSchema, assertValidSchema } from './validate.ts';
 
